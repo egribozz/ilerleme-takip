@@ -33,8 +33,8 @@ class AppFilesTest(unittest.TestCase):
         self.assertIn("anahtar.local", read(".gitignore").splitlines())
 
     @unittest.skipUnless((ROOT / "plan.json").is_file(), "kişisel plan bu kopyada yok")
-    def test_plan_has_ten_days(self) -> None:
-        self.assertEqual(len(json.loads(read("plan.json"))["days"]), 10)
+    def test_plan_has_fifteen_days(self) -> None:
+        self.assertEqual(len(json.loads(read("plan.json"))["days"]), 15)
 
     @unittest.skipUnless(HAS_CRYPTO, "cryptography kurulu değil")
     def test_encryption_round_trip(self) -> None:
