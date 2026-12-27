@@ -1,0 +1,8 @@
+# Kişisel plan ve yedekler GitHub'a gitmez
+plan.json
+ilerleme-yedek-*.json
+
+__pycache__/
+.pytest_cache/
+.venv/
+.env

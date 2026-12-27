@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="İlerleme">
+  <meta name="theme-color" content="#14121d">
+  <title>İlerleme Takip</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-color="violet">
+  <main id="view"></main>
+
+  <dialog id="newDialog" aria-labelledby="newTitle">
+    <form id="newForm">
+      <h2 id="newTitle">Yeni program ✨</h2>
+      <label>Adı
+        <input type="text" name="name" required maxlength="40" placeholder="Örn. 30 Günlük İngilizce">
+      </label>
+      <fieldset><legend>Simge</legend><div class="row" id="emojiChoices"></div></fieldset>
+      <fieldset><legend>Renk</legend><div class="row" id="colorChoices"></div></fieldset>
+      <div class="row">
+        <label class="grow">Başlangıç<input type="date" name="start" required></label>
+        <label class="grow">Kaç gün<input type="number" name="count" required min="1" max="100" value="10" inputmode="numeric"></label>
+      </div>
+      <div class="row end">
+        <button type="button" class="btn" id="cancelNew">Vazgeç</button>
+        <button type="submit" class="btn primary">Oluştur</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="plan.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
