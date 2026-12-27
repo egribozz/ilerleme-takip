@@ -1,5 +1,6 @@
 # Kişisel plan ve yedekler GitHub'a gitmez
 plan.json
+anahtar.local
 ilerleme-yedek-*.json
 
 __pycache__/

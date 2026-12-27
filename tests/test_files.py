@@ -1,11 +1,12 @@
 """Dosyaların birbiriyle tutarlı olduğunu kontrol eder (pytest ya da unittest ile çalışır)."""
-import base64
 import importlib.util
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -29,6 +30,7 @@ class AppFilesTest(unittest.TestCase):
 
     def test_private_plan_is_ignored_by_git(self) -> None:
         self.assertIn("plan.json", read(".gitignore").splitlines())
+        self.assertIn("anahtar.local", read(".gitignore").splitlines())
 
     @unittest.skipUnless((ROOT / "plan.json").is_file(), "kişisel plan bu kopyada yok")
     def test_plan_has_ten_days(self) -> None:
@@ -36,16 +38,32 @@ class AppFilesTest(unittest.TestCase):
 
     @unittest.skipUnless(HAS_CRYPTO, "cryptography kurulu değil")
     def test_encryption_round_trip(self) -> None:
-        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-
         import sifrele
 
         salt = bytes(16)
-        box = sifrele.encrypt(b"gizli plan", "deneme-parolasi-123", salt)
         key = sifrele.derive_key("deneme-parolasi-123", salt)
-        plain = AESGCM(key).decrypt(base64.b64decode(box["iv"]), base64.b64decode(box["data"]), None)
-        self.assertEqual(plain, b"gizli plan")
+        box = sifrele.encrypt(b"gizli plan", key, salt)
+        self.assertEqual(sifrele.decrypt(box, key), b"gizli plan")
         self.assertNotIn("gizli plan", json.dumps(box))
+
+    @unittest.skipUnless(HAS_CRYPTO, "cryptography kurulu değil")
+    def test_password_is_asked_only_once_and_must_match(self) -> None:
+        import sifrele
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "plan.json").write_text('{"gun": 1}', encoding="utf-8")
+            with mock.patch("getpass.getpass", return_value="deneme-parolasi-123") as ask:
+                sifrele.main([], root)
+                (root / "plan.json").write_text('{"gun": 2}', encoding="utf-8")
+                sifrele.main([], root)
+            self.assertEqual(ask.call_count, 2)  # yalnızca ilk seferde: parola + tekrar
+            published = (root / "plan.enc.json").read_text(encoding="utf-8")
+            (root / sifrele.KEY_NAME).unlink()
+            with mock.patch("getpass.getpass", return_value="baska-parola-456789"):
+                with self.assertRaises(SystemExit):
+                    sifrele.main([], root)
+            self.assertEqual((root / "plan.enc.json").read_text(encoding="utf-8"), published)
 
 
 if __name__ == "__main__":

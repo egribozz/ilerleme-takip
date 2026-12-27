@@ -25,10 +25,10 @@ Sonra `http://localhost:8765` adresini aç. iPhone'da yayınlanan adresi Safari 
 
 ```powershell
 pip install -r requirements.txt
-python sifrele.py
+python sifrele.py --yayinla
 ```
 
-Oluşan `plan.enc.json` yayınlanır; telefonda parola bir kez girilir. Dosya herkese açık olduğu için parola uzun olmalı (en az 12 karakter).
+Parola yalnızca ilk seferde sorulur (anahtar, GitHub'a gitmeyen `anahtar.local` dosyasında kalır). Oluşan `plan.enc.json` yayınlanır; telefonda parola bir kez girilir. Dosya herkese açık olduğu için parola uzun olmalı (en az 12 karakter).
 
 ## Test
 

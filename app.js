@@ -67,8 +67,7 @@
       event.preventDefault();
       submit.disabled = true;
       try {
-        Store.setPlan(await window.Plan.unlock(input.value));
-        locked = false;
+        showPlan(await window.Plan.unlock(input.value));
         render();
         toast("Planın açıldı 🎉");
       } catch (_) {
@@ -449,11 +448,30 @@
     window.scrollTo(0, 0);
   }
 
+  let planText = ""; // ekrandaki planın hâli; yenisi geldi mi anlamak için
+
+  function showPlan(plan) {
+    planText = JSON.stringify(plan);
+    Store.setPlan(plan);
+    locked = false;
+  }
+
+  // Uygulama yeniden öne gelince yeni plan yayınlanmış mı diye bakar.
+  async function refreshPlan() {
+    if (document.visibilityState !== "visible") return;
+    const { plan } = await window.Plan.load();
+    if (!plan || JSON.stringify(plan) === planText) return;
+    showPlan(plan);
+    render();
+    toast("Plan güncellendi ✨");
+  }
+
   async function start() {
     applyTheme();
     const result = await window.Plan.load();
-    if (result.plan) Store.setPlan(result.plan);
+    if (result.plan) showPlan(result.plan);
     locked = result.locked;
+    document.addEventListener("visibilitychange", refreshPlan);
     window.addEventListener("hashchange", render);
     render();
   }
